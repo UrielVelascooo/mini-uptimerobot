@@ -1,0 +1,25 @@
+services:
+  api:
+    build: .
+    container_name: uptimerobot-api
+    ports:
+      - "8001:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./uptimerobot.db:/app/uptimerobot.db
+    restart: unless-stopped
+
+  worker:
+    build: .
+    container_name: uptimerobot-worker
+    command: python -m app.workers.ping_worker
+    environment:
+      - PYTHONUNBUFFERED=1
+    env_file:
+      - .env
+    volumes:
+      - ./uptimerobot.db:/app/uptimerobot.db
+    depends_on:
+      - api
+    restart: unless-stopped
